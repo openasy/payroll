@@ -1,0 +1,78 @@
+/* The few layouts this product needs that @openasy/ui's prebuilt styles do not include. Colours stay in the library's tokens. */
+
+.pay-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pay-halves,
+.pay-side,
+.pay-form2 {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 640px) {
+  .pay-form2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pay-span2 {
+    grid-column: span 2;
+  }
+}
+@media (min-width: 1280px) {
+  .pay-halves {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .pay-side {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+}
+
+.pay-settings-list {
+  grid-template-columns: minmax(120px, 40%) minmax(0, 1fr);
+  margin: 0;
+}
+
+.pay-code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.pay-icon {
+  display: inline-flex;
+}
+.pay-icon svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+/* An amount and its currency on one row: the amount takes the room, the currency what its code needs. */
+.pay-amount {
+  grid-template-columns: minmax(0, 1fr) 6rem;
+}
+
+/* Amounts in a table line up by their last digit. */
+.pay-num {
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  white-space: nowrap;
+}
+
+.pay-lines {
+  width: 100%;
+  border-collapse: collapse;
+}
+.pay-lines th,
+.pay-lines td {
+  padding: 0.375rem 0.5rem;
+  border-bottom: 1px solid var(--oa-line);
+  vertical-align: top;
+}
+.pay-lines th {
+  font-weight: 500;
+  text-align: start;
+}
+.pay-lines tfoot td {
+  font-weight: 600;
+  border-bottom: 0;
+}

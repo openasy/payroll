@@ -1,0 +1,4489 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "OpenAsy Payroll",
+    "version": "0.1.0",
+    "description": "Monthly pay runs from HR, Time and Expenses, calculated by the rules and rates payroll.yaml sets: gross to net with every line, compared with last month, approved and locked, corrected in the next run. Payslips each person reads for themselves, the bank's payment file, and files for the accountant or payroll provider; Payroll files nothing with SGK or the tax office itself. Amounts are whole numbers of kuruş. Every member reads their own payslips; viewers read every run; editors run pay; admins also manage members and tokens and read the access log.",
+    "license": {
+      "name": "AGPL-3.0-only",
+      "identifier": "AGPL-3.0-only"
+    }
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "security": [
+    {
+      "session": []
+    },
+    {
+      "apiToken": []
+    },
+    {
+      "adminToken": []
+    }
+  ],
+  "paths": {
+    "/api/v1/version": {
+      "get": {
+        "operationId": "version",
+        "tags": [
+          "Product"
+        ],
+        "summary": "Product and version",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Version"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/v1/products": {
+      "get": {
+        "operationId": "products",
+        "tags": [
+          "Product"
+        ],
+        "summary": "The install's other products",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user",
+        "description": "Any member (the user role is enough)."
+      }
+    },
+    "/api/v1/me": {
+      "get": {
+        "operationId": "me",
+        "tags": [
+          "Payslips"
+        ],
+        "summary": "The caller, and whose payslips they read",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user",
+        "description": "Any member (the user role is enough)."
+      }
+    },
+    "/api/v1/summary": {
+      "get": {
+        "operationId": "summary",
+        "tags": [
+          "Product"
+        ],
+        "summary": "Counts for the menu",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Summary"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user",
+        "description": "Any member (the user role is enough)."
+      }
+    },
+    "/api/v1/me/payslips": {
+      "get": {
+        "operationId": "myPayslips",
+        "tags": [
+          "Payslips"
+        ],
+        "summary": "The caller's own payslips",
+        "description": "Of approved and paid runs only, matched by the caller's email to the work email HR gives.\n\nAny member (the user role is enough).",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyPayslips"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user"
+      }
+    },
+    "/api/v1/me/payslips/{month}": {
+      "get": {
+        "operationId": "myPayslip",
+        "tags": [
+          "Payslips"
+        ],
+        "summary": "One of the caller's payslips, line by line",
+        "parameters": [
+          {
+            "name": "month",
+            "in": "path",
+            "required": true,
+            "description": "YYYY-MM.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "description": "The language of the lines' names: en, tr or de; the file's language when left out.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "en",
+                "tr",
+                "de"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Payslip"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user",
+        "description": "Any member (the user role is enough)."
+      }
+    },
+    "/api/v1/me/payslips/{month}/pdf": {
+      "get": {
+        "operationId": "myPayslipPdf",
+        "tags": [
+          "Payslips"
+        ],
+        "summary": "One of the caller's payslips as a PDF",
+        "parameters": [
+          {
+            "name": "month",
+            "in": "path",
+            "required": true,
+            "description": "YYYY-MM.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "description": "The language of the lines' names: en, tr or de; the file's language when left out.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "en",
+                "tr",
+                "de"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The payslip.",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user",
+        "description": "Any member (the user role is enough)."
+      }
+    },
+    "/api/v1/settings": {
+      "get": {
+        "operationId": "settings",
+        "tags": [
+          "Settings"
+        ],
+        "summary": "The settings file as applied",
+        "description": "payroll.yaml is the only way to change them; tokens are named, never shown.\n\nNeeds the viewer role.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Settings"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "viewer"
+      }
+    },
+    "/api/v1/integrations": {
+      "get": {
+        "operationId": "integrations",
+        "tags": [
+          "Settings"
+        ],
+        "summary": "HR, Time and Expenses: linked, and their last answer",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Integrations"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "viewer",
+        "description": "Needs the viewer role."
+      }
+    },
+    "/api/v1/items": {
+      "get": {
+        "operationId": "items",
+        "tags": [
+          "One-off lines"
+        ],
+        "summary": "The pay items one-off lines are made with",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Items"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "viewer",
+        "description": "Needs the viewer role."
+      }
+    },
+    "/api/v1/people": {
+      "get": {
+        "operationId": "people",
+        "tags": [
+          "One-off lines"
+        ],
+        "summary": "People a one-off line can be for",
+        "description": "Everyone on a run, and the file's people while HR is not linked.\n\nNeeds the viewer role.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/People"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "viewer"
+      }
+    },
+    "/api/v1/runs": {
+      "get": {
+        "operationId": "runs",
+        "tags": [
+          "Runs"
+        ],
+        "summary": "Pay runs, newest first, with their totals and last month's",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "query",
+            "required": false,
+            "description": "Only this year's runs.",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "2026"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "viewer",
+        "description": "Needs the viewer role."
+      },
+      "post": {
+        "operationId": "createRun",
+        "tags": [
+          "Runs"
+        ],
+        "summary": "Start a month's run and calculate it",
+        "description": "Reads the month from HR (or the file's people), Time's approved hours and Expenses' payroll batches, and calculates every payslip by the year's rules. A month before a locked one cannot be started: it is corrected in the next run.\n\nNeeds the editor role.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "month"
+                ],
+                "properties": {
+                  "month": {
+                    "type": "string",
+                    "examples": [
+                      "2026-11"
+                    ]
+                  },
+                  "payDate": {
+                    "type": "string",
+                    "format": "date",
+                    "examples": [
+                      "2026-11-25"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Started and calculated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "editor"
+      }
+    },
+    "/api/v1/runs/{id}": {
+      "get": {
+        "operationId": "run",
+        "tags": [
+          "Runs"
+        ],
+        "summary": "A run: totals, checks, each person's pay and last month's, the history",
+        "description": "Every read is written to the access log.\n\nNeeds the viewer role.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The run's id or its month (2026-11).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "viewer"
+      },
+      "delete": {
+        "operationId": "removeRun",
+        "tags": [
+          "Runs"
+        ],
+        "summary": "Remove a draft run",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The run's id or its month (2026-11).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removed."
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "editor",
+        "description": "Needs the editor role."
+      }
+    },
+    "/api/v1/runs/{id}/calculate": {
+      "post": {
+        "operationId": "calculateRun",
+        "tags": [
+          "Runs"
+        ],
+        "summary": "Read the month again and calculate every payslip",
+        "description": "A draft only. When HR cannot be read, the payslips stay as they were.\n\nNeeds the editor role.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The run's id or its month (2026-11).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "editor"
+      }
+    },
+    "/api/v1/runs/{id}/submit": {
+      "post": {
+        "operationId": "submitRun",
+        "tags": [
+          "Runs"
+        ],
+        "summary": "Submit a draft for approval; it is frozen",
+        "description": "Nothing that stops a run (an error) may be left, other than rules not checked yet.\n\nNeeds the editor role.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The run's id or its month (2026-11).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "editor"
+      }
+    },
+    "/api/v1/runs/{id}/approve": {
+      "post": {
+        "operationId": "approveRun",
+        "tags": [
+          "Runs"
+        ],
+        "summary": "Approve a submitted run; it is locked and payslips are shown",
+        "description": "With approval.four_eyes, by someone other than who submitted it. The year's rules must be checked in the file and the run calculated with them.\n\nNeeds the editor role.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The run's id or its month (2026-11).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "editor"
+      }
+    },
+    "/api/v1/runs/{id}/return": {
+      "post": {
+        "operationId": "returnRun",
+        "tags": [
+          "Runs"
+        ],
+        "summary": "Send a submitted run back to draft",
+        "description": "With the reason.\n\nNeeds the editor role.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The run's id or its month (2026-11).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "reason"
+                ],
+                "properties": {
+                  "reason": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "editor"
+      }
+    },
+    "/api/v1/runs/{id}/paid": {
+      "post": {
+        "operationId": "paidRun",
+        "tags": [
+          "Runs"
+        ],
+        "summary": "Mark an approved run paid",
+        "description": "Expenses is told each of its batches the run paid back is paid, and asked again until it answers.\n\nNeeds the editor role.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The run's id or its month (2026-11).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [],
+                "properties": {
+                  "paidOn": {
+                    "type": "string",
+                    "format": "date",
+                    "examples": [
+                      "2026-11-25"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "editor"
+      }
+    },
+    "/api/v1/runs/{id}/payslips/{person}": {
+      "get": {
+        "operationId": "payslip",
+        "tags": [
+          "Payslips"
+        ],
+        "summary": "One person's payslip in a run, line by line, with last month's",
+        "description": "Viewers read every payslip, and each read is written to the access log; a person reads their own once the run is approved.\n\nAny member (the user role is enough).",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The run's id or its month (2026-11).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "person",
+            "in": "path",
+            "required": true,
+            "description": "The person's id or email.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "description": "The language of the lines' names: en, tr or de; the file's language when left out.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "en",
+                "tr",
+                "de"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Payslip"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user"
+      }
+    },
+    "/api/v1/runs/{id}/payslips/{person}/pdf": {
+      "get": {
+        "operationId": "payslipPdf",
+        "tags": [
+          "Payslips"
+        ],
+        "summary": "One person's payslip as a PDF",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The run's id or its month (2026-11).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "person",
+            "in": "path",
+            "required": true,
+            "description": "The person's id or email.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "required": false,
+            "description": "The language of the lines' names: en, tr or de; the file's language when left out.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "en",
+                "tr",
+                "de"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The payslip.",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "user",
+        "description": "Any member (the user role is enough)."
+      }
+    },
+    "/api/v1/runs/{id}/bank": {
+      "get": {
+        "operationId": "bankFile",
+        "tags": [
+          "Files"
+        ],
+        "summary": "The bank's payment file of an approved run",
+        "description": "Net pay and expenses paid back to each IBAN. CSV (name, iban, amount, currency, description, employee_number) or ISO 20022 pain.001.001.03. People without an IBAN are left out and named, URL-encoded, in x-payroll-missing-iban.\n\nNeeds the editor role.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The run's id or its month (2026-11).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "description": "csv or pain.001; bank.format in the file when left out.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "csv",
+                "pain.001"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The file.",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "editor"
+      }
+    },
+    "/api/v1/runs/{id}/exports/{kind}": {
+      "get": {
+        "operationId": "exportRun",
+        "tags": [
+          "Files"
+        ],
+        "summary": "Files for the accountant or payroll provider",
+        "description": "summary: every line of every payslip (bordro icmali), for a draft too. muhsgk: what the Muhtasar ve Prim Hizmet Beyannamesi asks of each person. journal: wages and the employer's share against what is owed to the people, SGK and the tax office. Payroll files none of them itself. Separator and decimal as exports in the file sets them.\n\nNeeds the viewer role.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The run's id or its month (2026-11).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "description": "summary, muhsgk or journal.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "summary",
+                "muhsgk",
+                "journal"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "CSV with a byte order mark.",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "viewer"
+      }
+    },
+    "/api/v1/adjustments": {
+      "get": {
+        "operationId": "adjustments",
+        "tags": [
+          "One-off lines"
+        ],
+        "summary": "One-off lines and corrections",
+        "parameters": [
+          {
+            "name": "month",
+            "in": "query",
+            "required": false,
+            "description": "Only those for this month's run.",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "2026-11"
+              ]
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "description": "open (default all): not in a locked run yet; applied.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "open",
+                "applied",
+                "all"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Adjustments"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "viewer",
+        "description": "Needs the viewer role."
+      },
+      "post": {
+        "operationId": "createAdjustment",
+        "tags": [
+          "One-off lines"
+        ],
+        "summary": "Add a one-off line, or a correction of a locked month",
+        "description": "It goes into the month's run when it is next calculated.\n\nNeeds the editor role.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdjustmentInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Added.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Adjustment"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "editor"
+      }
+    },
+    "/api/v1/adjustments/{id}": {
+      "delete": {
+        "operationId": "removeAdjustment",
+        "tags": [
+          "One-off lines"
+        ],
+        "summary": "Remove a line that is not in a locked run",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The line's id.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removed."
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "404": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "409": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "editor",
+        "description": "Needs the editor role."
+      }
+    },
+    "/api/v1/reports/cost": {
+      "get": {
+        "operationId": "costReport",
+        "tags": [
+          "Reports"
+        ],
+        "summary": "A year's pay: by month, by department and by person",
+        "description": "Departments and people count approved and paid runs.\n\nNeeds the viewer role.",
+        "parameters": [
+          {
+            "name": "year",
+            "in": "query",
+            "required": false,
+            "description": "This year when left out.",
+            "schema": {
+              "type": "string",
+              "examples": [
+                "2026"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CostReport"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "422": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "viewer"
+      }
+    },
+    "/api/v1/access-log": {
+      "get": {
+        "operationId": "accessLog",
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Who read whose pay and took which file out",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "1 to 500; 100 when left out.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessLog"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Problem"
+          },
+          "403": {
+            "$ref": "#/components/responses/Problem"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          },
+          {
+            "apiToken": []
+          },
+          {
+            "adminToken": []
+          }
+        ],
+        "x-openasy-role": "admin",
+        "description": "Needs the admin role."
+      }
+    },
+    "/healthz": {
+      "get": {
+        "operationId": "healthz",
+        "tags": [
+          "Product"
+        ],
+        "summary": "Alive",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/readyz": {
+      "get": {
+        "operationId": "readyz",
+        "tags": [
+          "Product"
+        ],
+        "summary": "Ready",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Not ready.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    },
+    "/metrics": {
+      "get": {
+        "operationId": "metrics",
+        "tags": [
+          "Product"
+        ],
+        "summary": "Prometheus metrics",
+        "responses": {
+          "200": {
+            "description": "Metrics.",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": []
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "session": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "openasy_session"
+      },
+      "apiToken": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "An API token made under Settings, API tokens."
+      },
+      "adminToken": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Tests only."
+      }
+    },
+    "responses": {
+      "Problem": {
+        "description": "A problem (RFC 9457).",
+        "content": {
+          "application/problem+json": {
+            "schema": {
+              "$ref": "#/components/schemas/Problem"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Problem": {
+        "type": "object",
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "format": "uri"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "code": {
+            "type": "string",
+            "description": "Stable; match on this.",
+            "enum": [
+              "invalid-token",
+              "invalid-json",
+              "invalid-body",
+              "forbidden",
+              "not-found",
+              "conflict",
+              "not-available",
+              "link-failed",
+              "rate-limited",
+              "payload-too-large",
+              "unsupported-media-type",
+              "internal-error",
+              "unauthenticated",
+              "invalid-credentials",
+              "mfa-required",
+              "mfa-setup-required",
+              "cross-site"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          }
+        }
+      },
+      "Status": {
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "Version": {
+        "type": "object",
+        "required": [
+          "product",
+          "version"
+        ],
+        "properties": {
+          "product": {
+            "const": "payroll"
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      },
+      "ProductList": {
+        "type": "object",
+        "required": [
+          "products"
+        ],
+        "properties": {
+          "products": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "url"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "Settings": {
+        "type": "object",
+        "required": [
+          "file",
+          "yaml",
+          "config"
+        ],
+        "properties": {
+          "file": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "yaml": {
+            "type": "string"
+          },
+          "config": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "Integrations": {
+        "type": "object",
+        "required": [
+          "hr",
+          "time",
+          "expenses"
+        ],
+        "properties": {
+          "hr": {
+            "type": "object",
+            "required": [
+              "configured",
+              "okAt",
+              "errorAt",
+              "error",
+              "url",
+              "filePeople"
+            ],
+            "properties": {
+              "configured": {
+                "type": "boolean"
+              },
+              "okAt": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "errorAt": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "error": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "url": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "filePeople": {
+                "type": "integer"
+              }
+            }
+          },
+          "time": {
+            "type": "object",
+            "required": [
+              "configured",
+              "okAt",
+              "errorAt",
+              "error",
+              "url"
+            ],
+            "properties": {
+              "configured": {
+                "type": "boolean"
+              },
+              "okAt": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "errorAt": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "error": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "url": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "expenses": {
+            "type": "object",
+            "required": [
+              "configured",
+              "okAt",
+              "errorAt",
+              "error",
+              "url",
+              "waiting"
+            ],
+            "properties": {
+              "configured": {
+                "type": "boolean"
+              },
+              "okAt": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "errorAt": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "error": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "url": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "waiting": {
+                "type": "integer",
+                "description": "Batches paid with a run that Expenses was not told of yet."
+              }
+            }
+          }
+        }
+      },
+      "Me": {
+        "type": "object",
+        "required": [
+          "member",
+          "person"
+        ],
+        "properties": {
+          "member": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "email",
+              "role"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "email": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "role": {
+                "type": "string"
+              }
+            }
+          },
+          "person": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": [
+                  "person",
+                  "name",
+                  "employeeId",
+                  "department"
+                ],
+                "properties": {
+                  "person": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "employeeId": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "department": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "Summary": {
+        "type": "object",
+        "required": [
+          "payslips",
+          "latest",
+          "finance"
+        ],
+        "properties": {
+          "payslips": {
+            "type": "integer",
+            "description": "The caller's own payslips."
+          },
+          "latest": {
+            "anyOf": [
+              {
+                "type": "string",
+                "examples": [
+                  "2026-11"
+                ],
+                "description": "The month of the caller's latest payslip."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "finance": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": [
+                  "runs",
+                  "toApprove",
+                  "openLines",
+                  "nextMonth"
+                ],
+                "properties": {
+                  "runs": {
+                    "type": "object",
+                    "required": [
+                      "draft",
+                      "submitted",
+                      "approved",
+                      "paid"
+                    ],
+                    "properties": {
+                      "draft": {
+                        "type": "integer"
+                      },
+                      "submitted": {
+                        "type": "integer"
+                      },
+                      "approved": {
+                        "type": "integer"
+                      },
+                      "paid": {
+                        "type": "integer"
+                      }
+                    }
+                  },
+                  "toApprove": {
+                    "type": "integer",
+                    "description": "Submitted runs the caller may approve."
+                  },
+                  "openLines": {
+                    "type": "integer",
+                    "description": "One-off lines waiting for a run."
+                  },
+                  "nextMonth": {
+                    "type": "string",
+                    "examples": [
+                      "2026-11"
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "Items": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "name",
+                "kind",
+                "sgk",
+                "incomeTax",
+                "stamp",
+                "account"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "earning",
+                    "deduction"
+                  ]
+                },
+                "sgk": {
+                  "type": "boolean"
+                },
+                "incomeTax": {
+                  "type": "boolean"
+                },
+                "stamp": {
+                  "type": "boolean"
+                },
+                "account": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "People": {
+        "type": "object",
+        "required": [
+          "people"
+        ],
+        "properties": {
+          "people": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "person",
+                "name",
+                "email",
+                "employeeId",
+                "department",
+                "lastMonth"
+              ],
+              "properties": {
+                "person": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "email": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "employeeId": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "department": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "lastMonth": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "examples": [
+                        "2026-11"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "Flag": {
+        "type": "object",
+        "required": [
+          "code",
+          "level"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "joiner",
+              "leaver",
+              "no-pay",
+              "no-iban",
+              "iban-changed",
+              "no-national-id",
+              "hours-missing",
+              "hours-pending",
+              "unknown-overtime",
+              "net-changed",
+              "below-minimum",
+              "unpaid-leave",
+              "overtime",
+              "expenses",
+              "adjustment",
+              "negative-net"
+            ]
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "error",
+              "warning",
+              "info"
+            ]
+          },
+          "detail": {
+            "type": "string",
+            "description": "Words to show with it, such as +12% or the overtime kind; never an amount."
+          }
+        }
+      },
+      "RunProblem": {
+        "type": "object",
+        "required": [
+          "code",
+          "level",
+          "text"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "rules-unchecked",
+              "hr-failed",
+              "time-failed",
+              "expenses-failed",
+              "expenses-unmatched",
+              "nobody",
+              "not-calculated"
+            ]
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "error",
+              "warning",
+              "info"
+            ]
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      },
+      "Totals": {
+        "type": "object",
+        "required": [
+          "gross",
+          "deductions",
+          "sgkEmployee",
+          "unemploymentEmployee",
+          "incomeTax",
+          "stampTax",
+          "taxExemptions",
+          "net",
+          "expenses",
+          "paid",
+          "employerSgk",
+          "employerDiscount",
+          "employerUnemployment",
+          "employerCost",
+          "sgkDue",
+          "taxDue"
+        ],
+        "properties": {
+          "gross": {
+            "type": "integer",
+            "description": "In kuruş."
+          },
+          "deductions": {
+            "type": "integer",
+            "description": "One-off deductions after tax, such as advances."
+          },
+          "sgkEmployee": {
+            "type": "integer",
+            "description": "In kuruş."
+          },
+          "unemploymentEmployee": {
+            "type": "integer",
+            "description": "In kuruş."
+          },
+          "incomeTax": {
+            "type": "integer",
+            "description": "After the minimum wage exemption."
+          },
+          "stampTax": {
+            "type": "integer",
+            "description": "After the minimum wage exemption."
+          },
+          "taxExemptions": {
+            "type": "integer",
+            "description": "Income and stamp tax not paid under the minimum wage exemption."
+          },
+          "net": {
+            "type": "integer",
+            "description": "In kuruş."
+          },
+          "expenses": {
+            "type": "integer",
+            "description": "Approved expenses paid back with pay."
+          },
+          "paid": {
+            "type": "integer",
+            "description": "Net pay and expenses: what the bank file pays."
+          },
+          "employerSgk": {
+            "type": "integer",
+            "description": "In kuruş."
+          },
+          "employerDiscount": {
+            "type": "integer",
+            "description": "In kuruş."
+          },
+          "employerUnemployment": {
+            "type": "integer",
+            "description": "In kuruş."
+          },
+          "employerCost": {
+            "type": "integer",
+            "description": "In kuruş."
+          },
+          "sgkDue": {
+            "type": "integer",
+            "description": "Both shares and unemployment insurance, less the discount: what goes to SGK."
+          },
+          "taxDue": {
+            "type": "integer",
+            "description": "Income and stamp tax: what goes to the tax office."
+          }
+        }
+      },
+      "Run": {
+        "type": "object",
+        "required": [
+          "id",
+          "month",
+          "state",
+          "payDate",
+          "people",
+          "rules",
+          "currency",
+          "totals",
+          "previous",
+          "problems",
+          "checks",
+          "createdBy",
+          "createdAt",
+          "calculatedAt",
+          "calculatedBy",
+          "submittedBy",
+          "submittedAt",
+          "approvedBy",
+          "approvedAt",
+          "paidBy",
+          "paidAt",
+          "paidOn",
+          "canEdit",
+          "canApprove"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "month": {
+            "type": "string",
+            "examples": [
+              "2026-11"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "submitted",
+              "approved",
+              "paid"
+            ]
+          },
+          "payDate": {
+            "type": "string",
+            "format": "date",
+            "examples": [
+              "2026-11-25"
+            ]
+          },
+          "people": {
+            "type": "integer"
+          },
+          "rules": {
+            "type": "object",
+            "required": [
+              "year",
+              "checked"
+            ],
+            "properties": {
+              "year": {
+                "type": "integer"
+              },
+              "checked": {
+                "type": "boolean",
+                "description": "The year's rules were checked when the run was calculated."
+              }
+            }
+          },
+          "currency": {
+            "const": "TRY"
+          },
+          "totals": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Totals"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "previous": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": [
+                  "month",
+                  "state",
+                  "people",
+                  "totals"
+                ],
+                "properties": {
+                  "month": {
+                    "type": "string",
+                    "examples": [
+                      "2026-11"
+                    ]
+                  },
+                  "state": {
+                    "type": "string",
+                    "enum": [
+                      "draft",
+                      "submitted",
+                      "approved",
+                      "paid"
+                    ]
+                  },
+                  "people": {
+                    "type": "integer"
+                  },
+                  "totals": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/Totals"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "problems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RunProblem"
+            }
+          },
+          "checks": {
+            "type": "object",
+            "required": [
+              "errors",
+              "warnings",
+              "joiners",
+              "leavers"
+            ],
+            "properties": {
+              "errors": {
+                "type": "integer"
+              },
+              "warnings": {
+                "type": "integer"
+              },
+              "joiners": {
+                "type": "integer"
+              },
+              "leavers": {
+                "type": "integer"
+              }
+            }
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "calculatedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "calculatedBy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "submittedBy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "submittedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "approvedBy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "approvedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "paidBy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "paidAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "paidOn": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date",
+                "examples": [
+                  "2026-11-25"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "canEdit": {
+            "type": "boolean",
+            "description": "A draft, and the caller is an editor."
+          },
+          "canApprove": {
+            "type": "boolean",
+            "description": "Submitted, the caller may approve it, and nothing stops it."
+          }
+        }
+      },
+      "RunList": {
+        "type": "object",
+        "required": [
+          "runs"
+        ],
+        "properties": {
+          "runs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Run"
+            }
+          }
+        }
+      },
+      "RunDetail": {
+        "type": "object",
+        "required": [
+          "id",
+          "month",
+          "state",
+          "payDate",
+          "people",
+          "rules",
+          "currency",
+          "totals",
+          "previous",
+          "problems",
+          "checks",
+          "createdBy",
+          "createdAt",
+          "calculatedAt",
+          "calculatedBy",
+          "submittedBy",
+          "submittedAt",
+          "approvedBy",
+          "approvedAt",
+          "paidBy",
+          "paidAt",
+          "paidOn",
+          "canEdit",
+          "canApprove",
+          "sources",
+          "slips",
+          "gone",
+          "expenseBatches",
+          "history"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "month": {
+            "type": "string",
+            "examples": [
+              "2026-11"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "submitted",
+              "approved",
+              "paid"
+            ]
+          },
+          "payDate": {
+            "type": "string",
+            "format": "date",
+            "examples": [
+              "2026-11-25"
+            ]
+          },
+          "people": {
+            "type": "integer"
+          },
+          "rules": {
+            "type": "object",
+            "required": [
+              "year",
+              "checked"
+            ],
+            "properties": {
+              "year": {
+                "type": "integer"
+              },
+              "checked": {
+                "type": "boolean",
+                "description": "The year's rules were checked when the run was calculated."
+              }
+            }
+          },
+          "currency": {
+            "const": "TRY"
+          },
+          "totals": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Totals"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "previous": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": [
+                  "month",
+                  "state",
+                  "people",
+                  "totals"
+                ],
+                "properties": {
+                  "month": {
+                    "type": "string",
+                    "examples": [
+                      "2026-11"
+                    ]
+                  },
+                  "state": {
+                    "type": "string",
+                    "enum": [
+                      "draft",
+                      "submitted",
+                      "approved",
+                      "paid"
+                    ]
+                  },
+                  "people": {
+                    "type": "integer"
+                  },
+                  "totals": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/Totals"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "problems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RunProblem"
+            }
+          },
+          "checks": {
+            "type": "object",
+            "required": [
+              "errors",
+              "warnings",
+              "joiners",
+              "leavers"
+            ],
+            "properties": {
+              "errors": {
+                "type": "integer"
+              },
+              "warnings": {
+                "type": "integer"
+              },
+              "joiners": {
+                "type": "integer"
+              },
+              "leavers": {
+                "type": "integer"
+              }
+            }
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "calculatedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "calculatedBy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "submittedBy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "submittedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "approvedBy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "approvedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "paidBy": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "paidAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "paidOn": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date",
+                "examples": [
+                  "2026-11-25"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "canEdit": {
+            "type": "boolean",
+            "description": "A draft, and the caller is an editor."
+          },
+          "canApprove": {
+            "type": "boolean",
+            "description": "Submitted, the caller may approve it, and nothing stops it."
+          },
+          "sources": {
+            "type": "object",
+            "required": [],
+            "properties": {
+              "hr": {
+                "type": "object",
+                "required": [
+                  "state",
+                  "people",
+                  "error"
+                ],
+                "properties": {
+                  "state": {
+                    "type": "string",
+                    "enum": [
+                      "linked",
+                      "file",
+                      "off",
+                      "failed"
+                    ]
+                  },
+                  "people": {
+                    "type": "integer"
+                  },
+                  "error": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              },
+              "time": {
+                "type": "object",
+                "required": [
+                  "state",
+                  "people",
+                  "error"
+                ],
+                "properties": {
+                  "state": {
+                    "type": "string",
+                    "enum": [
+                      "linked",
+                      "file",
+                      "off",
+                      "failed"
+                    ]
+                  },
+                  "people": {
+                    "type": "integer"
+                  },
+                  "error": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              },
+              "expenses": {
+                "type": "object",
+                "required": [
+                  "state",
+                  "people",
+                  "error"
+                ],
+                "properties": {
+                  "state": {
+                    "type": "string",
+                    "enum": [
+                      "linked",
+                      "file",
+                      "off",
+                      "failed"
+                    ]
+                  },
+                  "people": {
+                    "type": "integer"
+                  },
+                  "error": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "slips": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "person",
+                "name",
+                "email",
+                "employeeId",
+                "department",
+                "days",
+                "gross",
+                "deductions",
+                "net",
+                "paid",
+                "employerCost",
+                "previous",
+                "flags"
+              ],
+              "properties": {
+                "person": {
+                  "type": "string",
+                  "description": "HR's id for the person, or their email for people in the file."
+                },
+                "name": {
+                  "type": "string"
+                },
+                "email": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "employeeId": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "department": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "required": [
+                        "id",
+                        "name"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "days": {
+                  "type": "integer"
+                },
+                "gross": {
+                  "type": "integer",
+                  "description": "In kuruş."
+                },
+                "deductions": {
+                  "type": "integer",
+                  "description": "Everything between gross and net."
+                },
+                "net": {
+                  "type": "integer",
+                  "description": "In kuruş."
+                },
+                "paid": {
+                  "type": "integer",
+                  "description": "In kuruş."
+                },
+                "employerCost": {
+                  "type": "integer",
+                  "description": "In kuruş."
+                },
+                "previous": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "required": [
+                        "net",
+                        "gross"
+                      ],
+                      "properties": {
+                        "net": {
+                          "type": "integer",
+                          "description": "In kuruş."
+                        },
+                        "gross": {
+                          "type": "integer",
+                          "description": "In kuruş."
+                        }
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "flags": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Flag"
+                  }
+                }
+              }
+            }
+          },
+          "gone": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "person",
+                "name",
+                "email"
+              ],
+              "properties": {
+                "person": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "email": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "On last month's run and not on this one."
+          },
+          "expenseBatches": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "number",
+                "total",
+                "state",
+                "error"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "number": {
+                  "type": "string"
+                },
+                "total": {
+                  "type": "integer",
+                  "description": "In kuruş."
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "included",
+                    "marking",
+                    "marked"
+                  ]
+                },
+                "error": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "at",
+                "by",
+                "action",
+                "text"
+              ],
+              "properties": {
+                "at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "by": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "name"
+                  ],
+                  "properties": {
+                    "id": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "action": {
+                  "type": "string"
+                },
+                "text": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "Payslip": {
+        "type": "object",
+        "required": [
+          "run",
+          "person",
+          "name",
+          "email",
+          "employeeId",
+          "nationalId",
+          "department",
+          "start",
+          "end",
+          "iban",
+          "language",
+          "currency",
+          "days",
+          "lines",
+          "gross",
+          "net",
+          "paid",
+          "sgkBase",
+          "taxBase",
+          "cumulativeTaxBase",
+          "incomeTax",
+          "stampTax",
+          "employerCost",
+          "bracket",
+          "flags",
+          "inputs",
+          "previous",
+          "canCorrect"
+        ],
+        "properties": {
+          "run": {
+            "type": "object",
+            "required": [
+              "id",
+              "month",
+              "state",
+              "payDate",
+              "approvedBy",
+              "approvedAt",
+              "rulesYear"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "month": {
+                "type": "string",
+                "examples": [
+                  "2026-11"
+                ]
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "draft",
+                  "submitted",
+                  "approved",
+                  "paid"
+                ]
+              },
+              "payDate": {
+                "type": "string",
+                "format": "date",
+                "examples": [
+                  "2026-11-25"
+                ]
+              },
+              "approvedBy": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "approvedAt": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "rulesYear": {
+                "type": "integer"
+              }
+            }
+          },
+          "person": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "employeeId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nationalId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "department": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": [
+                  "id",
+                  "name"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "start": {
+            "type": "string",
+            "format": "date",
+            "examples": [
+              "2026-11-25"
+            ]
+          },
+          "end": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date",
+                "examples": [
+                  "2026-11-25"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "iban": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Only its first and last four characters."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "tr",
+              "de"
+            ]
+          },
+          "currency": {
+            "const": "TRY"
+          },
+          "days": {
+            "type": "integer"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "code",
+                "kind",
+                "label",
+                "amount",
+                "previous"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "description": "base, overtime:<kind>, leave_payout, item:<id>, sgk_employee, unemployment_employee, income_tax, income_tax_exemption, stamp_tax, stamp_tax_exemption, expenses, employer_sgk, employer_discount, employer_unemployment."
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "earning",
+                    "deduction",
+                    "tax",
+                    "employer",
+                    "payment"
+                  ]
+                },
+                "label": {
+                  "type": "string",
+                  "description": "The line's name in the language asked for."
+                },
+                "amount": {
+                  "type": "integer",
+                  "description": "In kuruş; negative is taken off."
+                },
+                "base": {
+                  "type": "integer",
+                  "description": "What the rate applies to."
+                },
+                "rate": {
+                  "type": "integer",
+                  "description": "In ten-thousandths of a percent: 140000 is 14%."
+                },
+                "quantity": {
+                  "type": "number",
+                  "description": "Days, or hours in hundredths."
+                },
+                "unit": {
+                  "type": "string",
+                  "enum": [
+                    "days",
+                    "hours"
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "corrects": {
+                  "type": "string",
+                  "examples": [
+                    "2026-11"
+                  ]
+                },
+                "note": {
+                  "type": "string"
+                },
+                "agreedNet": {
+                  "type": "integer",
+                  "description": "Pay agreed as a net amount: that amount for the days."
+                },
+                "previous": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "description": "The same line last month, in kuruş."
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "gross": {
+            "type": "integer",
+            "description": "In kuruş."
+          },
+          "net": {
+            "type": "integer",
+            "description": "In kuruş."
+          },
+          "paid": {
+            "type": "integer",
+            "description": "In kuruş."
+          },
+          "sgkBase": {
+            "type": "integer",
+            "description": "In kuruş."
+          },
+          "taxBase": {
+            "type": "integer",
+            "description": "In kuruş."
+          },
+          "cumulativeTaxBase": {
+            "type": "integer",
+            "description": "The year's income tax base after this month."
+          },
+          "incomeTax": {
+            "type": "integer",
+            "description": "In kuruş."
+          },
+          "stampTax": {
+            "type": "integer",
+            "description": "In kuruş."
+          },
+          "employerCost": {
+            "type": "integer",
+            "description": "In kuruş."
+          },
+          "bracket": {
+            "type": "integer",
+            "description": "The rate of the bracket the cumulative base reached."
+          },
+          "flags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Flag"
+            }
+          },
+          "inputs": {
+            "type": "object",
+            "required": [
+              "pay",
+              "leave",
+              "unpaidDays",
+              "hours",
+              "pendingHours",
+              "overtime",
+              "expenses",
+              "ytdBefore"
+            ],
+            "properties": {
+              "pay": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "required": [
+                      "amount",
+                      "period",
+                      "basis"
+                    ],
+                    "properties": {
+                      "amount": {
+                        "type": "integer",
+                        "description": "In kuruş."
+                      },
+                      "period": {
+                        "type": "string",
+                        "enum": [
+                          "month",
+                          "hour",
+                          "year"
+                        ]
+                      },
+                      "basis": {
+                        "type": "string",
+                        "enum": [
+                          "gross",
+                          "net"
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "leave": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "paid",
+                    "days"
+                  ],
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "paid": {
+                      "type": "boolean"
+                    },
+                    "days": {
+                      "type": "number"
+                    }
+                  }
+                }
+              },
+              "unpaidDays": {
+                "type": "integer"
+              },
+              "hours": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "description": "Hours worked, in hundredths."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "pendingHours": {
+                "type": "integer"
+              },
+              "overtime": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "kind",
+                    "hours"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "type": "string"
+                    },
+                    "hours": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              },
+              "expenses": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "batch",
+                    "number",
+                    "amount",
+                    "claims"
+                  ],
+                  "properties": {
+                    "batch": {
+                      "type": "string"
+                    },
+                    "number": {
+                      "type": "string"
+                    },
+                    "amount": {
+                      "type": "integer",
+                      "description": "In kuruş."
+                    },
+                    "claims": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "ytdBefore": {
+                "type": "integer",
+                "description": "The year's income tax base before this month."
+              }
+            }
+          },
+          "previous": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": [
+                  "month",
+                  "gross",
+                  "net",
+                  "paid"
+                ],
+                "properties": {
+                  "month": {
+                    "type": "string",
+                    "examples": [
+                      "2026-11"
+                    ]
+                  },
+                  "gross": {
+                    "type": "integer",
+                    "description": "In kuruş."
+                  },
+                  "net": {
+                    "type": "integer",
+                    "description": "In kuruş."
+                  },
+                  "paid": {
+                    "type": "integer",
+                    "description": "In kuruş."
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "canCorrect": {
+            "type": "boolean",
+            "description": "The run is locked and the caller may add a correction for the next one."
+          }
+        }
+      },
+      "MyPayslips": {
+        "type": "object",
+        "required": [
+          "payslips"
+        ],
+        "properties": {
+          "payslips": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "run",
+                "month",
+                "payDate",
+                "state",
+                "gross",
+                "net",
+                "paid"
+              ],
+              "properties": {
+                "run": {
+                  "type": "string"
+                },
+                "month": {
+                  "type": "string",
+                  "examples": [
+                    "2026-11"
+                  ]
+                },
+                "payDate": {
+                  "type": "string",
+                  "format": "date",
+                  "examples": [
+                    "2026-11-25"
+                  ]
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "approved",
+                    "paid"
+                  ]
+                },
+                "gross": {
+                  "type": "integer",
+                  "description": "In kuruş."
+                },
+                "net": {
+                  "type": "integer",
+                  "description": "In kuruş."
+                },
+                "paid": {
+                  "type": "integer",
+                  "description": "In kuruş."
+                }
+              }
+            }
+          }
+        }
+      },
+      "Adjustment": {
+        "type": "object",
+        "required": [
+          "id",
+          "person",
+          "name",
+          "email",
+          "item",
+          "amount",
+          "month",
+          "corrects",
+          "note",
+          "state",
+          "createdBy",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "person": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "item": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "kind",
+              "inFile"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "earning",
+                  "deduction"
+                ]
+              },
+              "inFile": {
+                "type": "boolean"
+              }
+            }
+          },
+          "amount": {
+            "type": "integer",
+            "description": "In kuruş; a correction may be negative."
+          },
+          "month": {
+            "type": "string",
+            "examples": [
+              "2026-11"
+            ],
+            "description": "The run it goes into."
+          },
+          "corrects": {
+            "anyOf": [
+              {
+                "type": "string",
+                "examples": [
+                  "2026-11"
+                ],
+                "description": "For a correction: the locked month it corrects."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "open",
+              "applied"
+            ]
+          },
+          "createdBy": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Adjustments": {
+        "type": "object",
+        "required": [
+          "adjustments"
+        ],
+        "properties": {
+          "adjustments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Adjustment"
+            }
+          }
+        }
+      },
+      "AdjustmentInput": {
+        "type": "object",
+        "required": [
+          "person",
+          "item",
+          "amount"
+        ],
+        "properties": {
+          "person": {
+            "type": "string",
+            "description": "Their id, email or employee number, from GET /api/v1/people."
+          },
+          "item": {
+            "type": "string",
+            "description": "A pay item from the file, or correction."
+          },
+          "amount": {
+            "type": "integer",
+            "description": "In kuruş: 250000 is 2,500.00 TL. A correction may be negative."
+          },
+          "month": {
+            "type": "string",
+            "examples": [
+              "2026-11"
+            ],
+            "description": "The run it goes into; the next one not locked when left out."
+          },
+          "corrects": {
+            "anyOf": [
+              {
+                "type": "string",
+                "examples": [
+                  "2026-11"
+                ],
+                "description": "For a correction: the locked month it corrects."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "CostReport": {
+        "type": "object",
+        "required": [
+          "year",
+          "currency",
+          "months",
+          "departments",
+          "people"
+        ],
+        "properties": {
+          "year": {
+            "type": "integer"
+          },
+          "currency": {
+            "const": "TRY"
+          },
+          "months": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "month",
+                "state",
+                "people",
+                "totals"
+              ],
+              "properties": {
+                "month": {
+                  "type": "string",
+                  "examples": [
+                    "2026-11"
+                  ]
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "draft",
+                    "submitted",
+                    "approved",
+                    "paid"
+                  ]
+                },
+                "people": {
+                  "type": "integer"
+                },
+                "totals": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/Totals"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "departments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "name",
+                "people",
+                "gross",
+                "employerCost"
+              ],
+              "properties": {
+                "id": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "people": {
+                  "type": "integer"
+                },
+                "gross": {
+                  "type": "integer",
+                  "description": "In kuruş."
+                },
+                "employerCost": {
+                  "type": "integer",
+                  "description": "In kuruş."
+                }
+              }
+            }
+          },
+          "people": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "person",
+                "name",
+                "department",
+                "months",
+                "gross",
+                "net",
+                "incomeTax",
+                "stampTax",
+                "sgkEmployee",
+                "employerCost",
+                "taxBase"
+              ],
+              "properties": {
+                "person": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "department": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "months": {
+                  "type": "integer"
+                },
+                "gross": {
+                  "type": "integer",
+                  "description": "In kuruş."
+                },
+                "net": {
+                  "type": "integer",
+                  "description": "In kuruş."
+                },
+                "incomeTax": {
+                  "type": "integer",
+                  "description": "In kuruş."
+                },
+                "stampTax": {
+                  "type": "integer",
+                  "description": "In kuruş."
+                },
+                "sgkEmployee": {
+                  "type": "integer",
+                  "description": "In kuruş."
+                },
+                "employerCost": {
+                  "type": "integer",
+                  "description": "In kuruş."
+                },
+                "taxBase": {
+                  "type": "integer",
+                  "description": "The cumulative income tax base after the last approved month."
+                }
+              }
+            }
+          }
+        }
+      },
+      "AccessLog": {
+        "type": "object",
+        "required": [
+          "entries"
+        ],
+        "properties": {
+          "entries": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "at",
+                "by",
+                "action",
+                "run",
+                "person",
+                "detail"
+              ],
+              "properties": {
+                "at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "by": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "name",
+                    "role"
+                  ],
+                  "properties": {
+                    "id": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "role": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "action": {
+                  "type": "string"
+                },
+                "run": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "person": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "detail": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

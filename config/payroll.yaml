@@ -1,0 +1,113 @@
+# Payroll's settings. Read at start and again within a minute of a change; a file with a mistake leaves the last good
+# version in place. Settings, under Payroll's menu, shows it as applied.
+#
+# The rules below are a SAMPLE of Türkiye's for 2025 and 2026. Payroll does not guess rates: check every one against the
+# Resmî Gazete, GİB and SGK announcements of the year, then set checked: true. A run of a year whose rules are not
+# checked is calculated, but cannot be approved.
+
+time_zone: Europe/Istanbul
+# The payslips' language when the reader's is not known: en, tr or de.
+language: tr
+
+company:
+  name: Example Teknoloji A.Ş.
+  # tax_number: "1234567890"       # VKN
+  # sgk_number: "..."              # işyeri sicil numarası, written on payslips
+  # iban: TR...                    # the account pay goes out from, for the bank file
+  # bic: AKBKTRIS                  # for pain.001, when your bank asks for it
+
+pay:
+  day: 25 # 1 to 28, or last
+  basis: gross # salaries in HR are gross; net when they are the agreed net
+  net: [] # people paid an agreed net on a gross basis, by email or employee number
+  hours_per_month: 225 # 7.5 hours a day, 30 days: an hour's pay for overtime
+  overtime: # the kinds of hours Time sends, and what an hour of each pays
+    overtime: 150% # fazla çalışma, İş Kanunu md. 41
+    extra: 125% # fazla sürelerle çalışma
+    holiday: 100% # a public holiday worked, on top of the month's pay (md. 47)
+  leave_payout: true # pay the annual leave balance on leaving (md. 59)
+
+leave:
+  # SGK's code for missing days (eksik gün nedeni) by HR's leave type, for the MUHSGK data.
+  missing_day_codes: { sick: "01", unpaid: "05", default: "13" }
+
+# One-off lines: what each counts toward. Earnings count toward SGK, income tax and stamp tax unless set otherwise;
+# deductions are taken after tax. Corrections of a locked month are always there.
+items:
+  bonus: { name: Prim }
+  commission: { name: Satış primi }
+  notice: { name: İhbar tazminatı, sgk: false }
+  severance: { name: Kıdem tazminatı, sgk: false, income_tax: false }
+  advance: { name: Avans, kind: deduction, account: "196" }
+  garnishment: { name: İcra kesintisi, kind: deduction, account: "335.90" }
+
+approval:
+  four_eyes: true # the run is approved by someone other than who submitted it
+
+compare:
+  threshold: 10% # a payslip whose net changed more than this from last month is shown to check
+
+bank:
+  format: csv # or pain.001 (ISO 20022), which needs company.iban
+  description: "Maaş {month}"
+
+accounts: # for the journal: wages on the expense account, against 335, 360 and 361
+  expense: "770.01"
+  departments: {} # engineering: "760.01"
+  net: "335"
+  tax: "360"
+  sgk: "361"
+
+exports: { separator: ";", decimal: "," }
+
+departments:
+  sales: Satış
+  engineering: Mühendislik
+
+# Until HR is linked, the people paid are listed here. Salaries are gross a month unless period says otherwise.
+people:
+  ayse@example.com: { name: Ayşe Yılmaz, employee_id: "1001", department: sales, start: 2024-03-01, salary: 85000 }
+  mehmet@example.com: { name: Mehmet Kaya, employee_id: "1002", department: engineering, start: 2025-09-15, salary: 120000 }
+
+# Income tax base used this year before Payroll, for people who moved from another payroll in the year.
+# opening:
+#   "1001": { year: 2026, tax_base: 450000 }
+
+rules:
+  2025:
+    checked: false
+    minimum_wage: 26005.50
+    sgk: { employee: 14%, unemployment_employee: 1%, employer: 20.75%, unemployment_employer: 2%, employer_discount: 5%, ceiling: 7.5x }
+    income_tax:
+      brackets:
+        - { upto: 158000, rate: 15% }
+        - { upto: 330000, rate: 20% }
+        - { upto: 1200000, rate: 27% }
+        - { upto: 4300000, rate: 35% }
+        - { rate: 40% }
+      minimum_wage_exemption: true
+    stamp_tax: { rate: 0.759%, minimum_wage_exemption: true }
+  2026:
+    checked: false
+    minimum_wage: 33030.00 # or by month: { 1: 33030.00, 7: ... } when it changes in the year
+    sgk: { employee: 14%, unemployment_employee: 1%, employer: 21.75%, unemployment_employer: 2%, employer_discount: 5%, ceiling: 7.5x }
+    income_tax:
+      brackets:
+        - { upto: 190000, rate: 15% }
+        - { upto: 400000, rate: 20% }
+        - { upto: 1500000, rate: 27% }
+        - { upto: 5300000, rate: 35% }
+        - { rate: 40% }
+      minimum_wage_exemption: true
+    stamp_tax: { rate: 0.759%, minimum_wage_exemption: true }
+
+# The other products. Each token names an environment variable, never the secret itself.
+# hr:
+#   url: http://hr:8080
+#   token: PAYROLL_HR_TOKEN # viewer role; with the personal part for T.C. kimlik numbers
+# time:
+#   url: http://time:8080
+#   token: PAYROLL_TIME_TOKEN
+# expenses:
+#   url: http://expenses:8080
+#   token: PAYROLL_EXPENSES_TOKEN # editor role, to mark the batches it pays back paid

@@ -1,0 +1,41 @@
+# Payroll. The rules and rates of each year, pay, approval, files and the links to HR, Time and Expenses are in
+# payroll.yaml; runs are calculated, approved and paid in the UI.
+#
+#   openssl rand -hex 32 > openasy-kek   # the product's key: pay and sign-in secrets are sealed with it (ADR 0021)
+#   docker compose up -d                  # Payroll does not start without it. Keep it with your backups
+#   docker compose logs payroll | grep 'no owner yet'   # the one-time link that creates the owner account
+services:
+  payroll:
+    image: ghcr.io/openasy/payroll:0.1.0
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: [/tmp]
+    ports:
+      - "127.0.0.1:8080:8080" # API; put a TLS proxy in front
+    volumes:
+      - payroll-data:/data # SQLite database: runs and payslips, sealed
+      - ./config:/config:ro # payroll.yaml; mount the folder so an editor's save reaches it
+    secrets:
+      - openasy-kek # mounted at /run/secrets/openasy-kek
+    environment:
+      # The address people open Payroll at.
+      PAYROLL_PUBLIC_URL: ${PAYROLL_PUBLIC_URL:-http://localhost:8080}
+      PAYROLL_CONFIG: /config/payroll.yaml
+      # The secrets payroll.yaml names, never written in the file itself:
+      # PAYROLL_HR_TOKEN: ${PAYROLL_HR_TOKEN}             # an HR token with the viewer role (and the personal part for T.C. kimlik numbers)
+      # PAYROLL_TIME_TOKEN: ${PAYROLL_TIME_TOKEN}         # a Time token with the viewer role
+      # PAYROLL_EXPENSES_TOKEN: ${PAYROLL_EXPENSES_TOKEN} # an Expenses token with the editor role, to mark batches paid
+      # Sign in with your identity provider (OIDC), see the README:
+      # OPENASY_OIDC_ISSUER: https://login.example.com
+      # OPENASY_OIDC_CLIENT_ID: payroll
+      # OPENASY_OIDC_CLIENT_SECRET: ${OPENASY_OIDC_CLIENT_SECRET}
+      # OPENASY_OIDC_DEFAULT_ROLE: user   # everyone who signs in reads their own payslips
+
+volumes:
+  payroll-data:
+
+secrets:
+  openasy-kek:
+    file: ./openasy-kek
