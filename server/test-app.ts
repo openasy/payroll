@@ -147,10 +147,26 @@ export function hrMonth() {
   ];
 }
 
-/** Time's month: Ali's overtime, Merve's hours. */
+/** One person's month as Time answers it, in minutes. */
+export const timePerson = (email: string, employeeId: string, m: { minutes: number; overtime?: number; holiday?: number; pending?: number }) => ({
+  email,
+  name: email.split("@")[0]!,
+  employeeId,
+  department: null,
+  minutes: m.minutes,
+  overtime: m.overtime ?? 0,
+  holiday: m.holiday ?? 0,
+  pending: m.pending ?? 0,
+  pendingOvertime: 0,
+  approved: !m.pending,
+  leave: [],
+  weeks: [],
+});
+
+/** Time's month: Ali's overtime, Merve's hours and holiday work. */
 export const timeMonth = () => [
-  { email: "ali@example.com", employeeId: "1042", hours: 180, overtime: [{ kind: "overtime", hours: 6.5 }] },
-  { email: "merve@example.com", employeeId: "1201", hours: 120.25, overtime: [{ kind: "holiday", hours: 8 }], pendingHours: 4 },
+  timePerson("ali@example.com", "1042", { minutes: 180 * 60, overtime: 390 }),
+  timePerson("merve@example.com", "1201", { minutes: 7215, holiday: 480, pending: 240 }),
 ];
 
 /** Expenses' payroll batch of the month: what Ali and Emily are paid back. */

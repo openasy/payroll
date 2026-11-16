@@ -1,7 +1,6 @@
-// Fakes of what Payroll talks to, on one local HTTP server, for the tests: HR, Time and Expenses. HR and Expenses
-// check the request against the product's own openapi.json (the copy in siblings.json) and its bearer token, and
-// answer in the shapes that file gives, checked the same way. Time has published no API for Payroll yet; its fake
-// answers in the shape server/time.ts describes. They are not the real products: what passes here is tested against
+// Fakes of what Payroll talks to, on one local HTTP server, for the tests: HR, Time and Expenses. Each checks the
+// request against the product's own openapi.json (the copy in siblings.json) and its bearer token, and answers in the
+// shapes that file gives, checked the same way. They are not the real products: what passes here is tested against
 // these fakes and those files only.
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -13,7 +12,7 @@ type Doc = {
   operations: Record<string, { requestBody?: any; responses: Record<string, any> }>;
   components: { schemas: object; responses: Record<string, any> };
 };
-const siblings = JSON.parse(readFileSync(new URL("./siblings.json", import.meta.url), "utf8")) as Record<"hr" | "expenses", Doc>;
+const siblings = JSON.parse(readFileSync(new URL("./siblings.json", import.meta.url), "utf8")) as Record<"hr" | "time" | "expenses", Doc>;
 
 export const HR_TOKEN = "hr-token-for-payroll";
 export const TIME_TOKEN = "time-token-for-payroll";
@@ -77,7 +76,7 @@ export const hrPay = (amount: number, period: "month" | "hour" | "year" = "month
 export async function startFakes() {
   const state = {
     hr: { employees: [] as unknown[], status: 200, hits: [] as string[] },
-    time: { people: [] as unknown[], status: 200, hits: [] as string[] },
+    time: { people: [] as unknown[], status: 200, hits: [] as string[], locked: [] as string[], lockStatus: 200 },
     expenses: {
       batches: [] as Array<Record<string, any>>,
       status: 200,
@@ -120,9 +119,32 @@ export async function startFakes() {
     }
     if (url.pathname === "/time/api/v1/payroll" && req.method === "GET") {
       state.time.hits.push(url.search);
-      if (auth !== `Bearer ${TIME_TOKEN}`) return reply(res, 401, problem(401, "bad token"));
+      if (auth !== `Bearer ${TIME_TOKEN}`) return answer(res, "time", "GET /api/v1/payroll", 401, problem(401, "bad token"));
       if (state.time.status !== 200) return reply(res, state.time.status, problem(state.time.status, "down"));
-      return reply(res, 200, { month: url.searchParams.get("month"), people: state.time.people });
+      const month = url.searchParams.get("month") ?? "";
+      const [y, m] = month.split("-").map(Number) as [number, number];
+      const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+      return answer(res, "time", "GET /api/v1/payroll", 200, {
+        month,
+        from: `${month}-01`,
+        to: `${month}-${last}`,
+        locked: null,
+        rates: { overtime: 50, holiday: 100 },
+        people: state.time.people,
+      });
+    }
+    const lock = /^\/time\/api\/v1\/payroll\/([^/]+)\/lock$/.exec(url.pathname);
+    if (lock && req.method === "POST") {
+      const op = "POST /api/v1/payroll/{month}/lock";
+      if (auth !== `Bearer ${TIME_TOKEN}`) return answer(res, "time", op, 401, problem(401, "bad token"));
+      if (state.time.lockStatus !== 200) return answer(res, "time", op, 403, { ...problem(403, "the token is a viewer"), code: "forbidden" });
+      state.time.locked.push(lock[1]!);
+      return answer(res, "time", op, 200, {
+        month: lock[1],
+        locked: { at: "2026-12-01T09:00:00Z", by: "Payroll", reason: "payroll" },
+        minutes: 0,
+        weeks: { approved: 0, submitted: 0, open: 0 },
+      });
     }
     if (url.pathname === "/expenses/api/v1/payroll" && req.method === "GET") {
       state.expenses.hits.push(url.search);

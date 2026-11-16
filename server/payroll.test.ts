@@ -121,8 +121,21 @@ describe("a run", () => {
     expect(run.state).toBe("approved");
     expect(run.approvedBy).toBe("Selin Aydın");
     expect(run.history.map((h: any) => h.action)).toEqual(["created", "calculated", "submitted", "returned", "submitted", "approved"]);
+    // The approved month is locked in Time, so its hours no longer change.
+    await expect.poll(() => app.fakes.state.time.locked).toEqual(["2026-11"]);
     expect((await app.as(FATMA)("DELETE", "/api/v1/runs/2026-11")).status).toBe(409);
     expect((await app.as(FATMA)("POST", "/api/v1/runs", { month: "2026-10" })).status).toBe(409);
+  });
+
+  it("is still approved when Time does not lock the month, and the link shows it", async () => {
+    app.fakes.state.time.lockStatus = 403;
+    await app.as(FATMA)("POST", "/api/v1/runs", { month: "2026-11" });
+    await app.as(FATMA)("POST", "/api/v1/runs/2026-11/submit");
+    expect((await app.as(SELIN)("POST", "/api/v1/runs/2026-11/approve")).body.state).toBe("approved");
+    await expect.poll(async () => (await app.as(HAKAN)("GET", "/api/v1/integrations")).body.time.error).toMatch(/403|viewer/);
+    expect(app.fakes.state.time.locked).toEqual([]);
+    expect(app.fakes.state.problems).toEqual([]);
+    app.fakes.state.time.lockStatus = 200;
   });
 
   it("is not approved while the year's rules are not checked", async () => {

@@ -1,13 +1,16 @@
 // Copies the parts of the other products' openapi.json that Payroll calls into server/siblings.json, so the fakes the
 // tests run against check requests and answer in exactly the shapes those products publish. Run it from a checkout
-// with the other products next to this one (../hr, ../expenses) after one of them changes its API; a test compares the
-// copy with the products' files whenever they are there. Time has published no API for Payroll yet: its call is
-// described in server/time.ts and the README, and its fake answers in that shape.
+// with the other products next to this one (../hr, ../time, ../expenses) after one of them changes its API; a test
+// compares the copy with the products' files whenever they are there.
 import { readFileSync, writeFileSync } from "node:fs";
 
 /** The operations Payroll calls. */
 export const CALLS = {
   hr: [["/api/v1/payroll", "get"]],
+  time: [
+    ["/api/v1/payroll", "get"],
+    ["/api/v1/payroll/{month}/lock", "post"],
+  ],
   expenses: [
     ["/api/v1/payroll", "get"],
     ["/api/v1/batches/{id}/paid", "post"],

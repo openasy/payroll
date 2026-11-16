@@ -14,7 +14,7 @@ tax office itself.
 ```
 payroll.yaml ──▶ payroll
                    ├──▶ HR: GET /api/v1/payroll?month= (people, pay, leave, IBAN, T.C. kimlik no)
-                   ├──▶ Time: GET /api/v1/payroll?month= (approved hours and overtime)
+                   ├──▶ Time: GET /api/v1/payroll?month= (approved hours and overtime), POST /api/v1/payroll/{month}/lock
                    └──▶ Expenses: GET /api/v1/payroll?month=, POST /api/v1/batches/{id}/paid
 ```
 
@@ -127,35 +127,18 @@ every person is paid this month is paid back with the run, each person's amount 
 with someone who is not is left out and shown, to pay by transfer. Once the run is paid, `POST /api/v1/batches/{id}/paid
 { paidOn }`, which needs the editor role.
 
-**What Payroll calls in Time.** Time has published no API for this yet; this is the call, in `server/time.ts`, for Time
-to answer. With a Time token of the viewer role:
+**What Payroll calls in Time.** As in `time/openapi.json`, in `server/time.ts`:
 
-```
-GET /api/v1/payroll?month=2026-11
+- `GET /api/v1/payroll?month=2026-11` with a Time token: each person's approved time in whole minutes. `minutes` is
+  paid as the hours worked, `overtime` under the kind `overtime` and `holiday` (public-holiday work, also in
+  `minutes`) under the kind `holiday`, at the rates of those kinds under `pay.overtime` in Payroll's file. `pending`
+  is time in weeks not approved yet: it is not paid, and the payslip shows it to check. Payroll matches people to HR by
+  `employeeId` first, then by `email`. When Time does not answer, the run shows it and cannot be submitted.
+- `POST /api/v1/payroll/{month}/lock` once a run is approved, so the month's hours no longer change in Time. This needs
+  the token to have Time's editor role; with a viewer token the run is still approved, and the integrations page shows
+  that Time did not lock it (Time also locks a month by itself after the days its file sets).
 
-{
-  "month": "2026-11",
-  "people": [
-    {
-      "email": "ali@example.com",
-      "employeeId": "1042",
-      "hours": 172.5,
-      "overtime": [{ "kind": "overtime", "hours": 6.5 }, { "kind": "holiday", "hours": 8 }],
-      "pendingHours": 4
-    }
-  ]
-}
-```
-
-- `email` is the person's work email as in HR, `employeeId` HR's employee number or null; Payroll matches by the number
-  first, then the email.
-- `hours`: approved hours worked in the month, up to two decimals. People paid by the hour are paid for these.
-- `overtime`: approved hours over the schedule by kind. The kinds are those under `pay.overtime` in Payroll's file
-  (`overtime`, `extra`, `holiday` by default); hours of another kind are shown on the run and not paid.
-- `pendingHours` (optional): hours still waiting for approval, not paid; the payslip shows them to check.
-- Only approved time is sent. When Time does not answer, the run shows it and cannot be submitted.
-
-The contracts of HR and Expenses are copied from their `openapi.json` into `server/siblings.json`
+The contracts of HR, Time and Expenses are copied from their `openapi.json` into `server/siblings.json`
 (`npm run siblings`); the fakes the tests run against check Payroll's calls and their answers with it, and a test
 compares the copy with the products' files when they are checked out next to this one.
 
@@ -238,9 +221,8 @@ npm start          # the API on :8080, with PAYROLL_CONFIG=config/payroll.yaml P
 e2e/run.sh payroll:dev   # the image, a month from fakes of HR, Time and Expenses, signed in as four people (Docker)
 ```
 
-What is tested against fakes only: HR's month and Expenses' batches follow `hr/openapi.json` and
-`expenses/openapi.json` as copied in `server/siblings.json`; Time's hours follow the shape above, since Time has not
-published it. The rules in the tests are the 2026 sample marked checked; they are not a statement of the law.
+What is tested against fakes only: HR's month, Time's month and Expenses' batches follow `hr/openapi.json`,
+`time/openapi.json` and `expenses/openapi.json` as copied in `server/siblings.json`. The rules in the tests are the 2026 sample marked checked; they are not a statement of the law.
 
 ## Licence
 

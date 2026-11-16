@@ -82,7 +82,26 @@ createServer((req, res) => {
     if (url.pathname === "/time/api/v1/payroll" && token === "Bearer time-e2e")
       return send(200, {
         month: url.searchParams.get("month"),
-        people: [{ email: "ali@example.com", employeeId: "1042", hours: 180, overtime: [{ kind: "overtime", hours: 4 }] }],
+        from: `${url.searchParams.get("month")}-01`,
+        to: `${url.searchParams.get("month")}-28`,
+        locked: null,
+        rates: { overtime: 50, holiday: 100 },
+        people: [
+          {
+            email: "ali@example.com",
+            name: "Ali Yılmaz",
+            employeeId: "1042",
+            department: null,
+            minutes: 180 * 60,
+            overtime: 240,
+            holiday: 0,
+            pending: 0,
+            pendingOvertime: 0,
+            approved: true,
+            leave: [],
+            weeks: [],
+          },
+        ],
       });
     if (url.pathname === "/expenses/api/v1/payroll" && token === "Bearer expenses-e2e")
       return send(200, { month: url.searchParams.get("month"), currency: "TRY", batches: url.searchParams.get("month") === month ? [batch] : [] });

@@ -904,6 +904,7 @@ export function createPayroll(db: DatabaseSync, opts: PayrollOptions) {
       event(r.id, who, "approved");
     });
     count(counters.decisions, "approved");
+    lockTime(mustRun(id).month);
     return getRun(who, id);
   }
 
@@ -944,6 +945,19 @@ export function createPayroll(db: DatabaseSync, opts: PayrollOptions) {
       if (r.state !== "draft") throw conflict("Only a draft run is removed; an approved run is corrected in a later one.");
       run("DELETE FROM runs WHERE id = ?", r.id);
     });
+  }
+
+  /** Locks the approved month in Time, so its hours no longer change. Time also locks a month by itself after the days
+   * its file sets, so a failure here is logged and shown on the integrations page, not tried again. */
+  function lockTime(month: string) {
+    if (!time) return;
+    time.lock(month).then(
+      () => linkOk("time"),
+      (err) => {
+        linkFailed("time", err);
+        log("warn", "Time did not lock the approved month", { month, error: (err as Error).message });
+      },
+    );
   }
 
   /** Tells Expenses which of its batches were paid with a paid run; tried again until it answers. */
