@@ -1,6 +1,6 @@
 {
   "hr": {
-    "version": "0.1.1",
+    "version": "0.2.0",
     "operations": {
       "GET /api/v1/payroll": {
         "responses": {
@@ -819,7 +819,7 @@
     }
   },
   "expenses": {
-    "version": "0.1.0",
+    "version": "0.2.0",
     "operations": {
       "GET /api/v1/payroll": {
         "responses": {
