@@ -33,7 +33,7 @@ expenses: { url: http://fakes:8080/expenses, token: PAYROLL_EXPENSES_TOKEN }
 YAML
 chmod -R a+rX "$D/config"
 # HR, Time and Expenses, in a plain node image.
-docker run -d --name fakes --network e2e-payroll -p 127.0.0.1:18089:8080 -v "$HERE:/e2e:ro" node:26.12.0-trixie-slim node /e2e/fakes.ts >/dev/null
+docker run -d --name fakes --network e2e-payroll -p 127.0.0.1:18089:8080 -v "$HERE:/e2e:ro" node:26.15-trixie-slim node /e2e/fakes.ts >/dev/null
 docker run -d --name e2e-payroll --network e2e-payroll -p 18088:8080 -e PAYROLL_PUBLIC_URL=http://localhost:18088 \
   -e PAYROLL_HR_TOKEN=hr-e2e -e PAYROLL_TIME_TOKEN=time-e2e -e PAYROLL_EXPENSES_TOKEN=expenses-e2e \
   -v "$D/kek:/run/secrets/openasy-kek:ro" -v "$D/config:/config:ro" "$IMAGE" >/dev/null
