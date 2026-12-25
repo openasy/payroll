@@ -362,6 +362,18 @@ describe("files for the accountant", () => {
     expect(r.departments.map((d: any) => d.name).sort()).toEqual(["Engineering", "Sales"]);
     expect(r.people).toHaveLength(5);
   });
+
+  it("with HR's department matched to the file's by its name, and one the file does not list shown by HR's name", async () => {
+    const f = app.fakes.state.hr.employees as Array<Record<string, unknown>>;
+    f[0]!.departmentId = "d-finance";
+    await approvedNovember();
+    const r = (await app.as(HAKAN)("GET", "/api/v1/reports/cost?year=2026")).body;
+    expect(r.departments.map((d: any) => [d.id, d.name]).sort()).toEqual([
+      ["d-finance", "Finance"],
+      ["engineering", "Engineering"],
+      ["sales", "Sales"],
+    ]);
+  });
 });
 
 describe("without HR", () => {

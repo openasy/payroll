@@ -19,7 +19,7 @@ const employee = (o: Record<string, unknown>) => ({
   workEmail: null,
   endDate: null,
   employmentType: "full_time",
-  departmentId: "sales",
+  departmentId: "d-sales",
   nationalId: null,
   iban: null,
   leave: [],
@@ -78,6 +78,12 @@ createServer((req, res) => {
     if (url.pathname === "/hr/api/v1/payroll" && token === "Bearer hr-e2e") {
       const m = url.searchParams.get("month")!;
       return send(200, { month: m, from: `${m}-01`, to: `${m}-28`, employees });
+    }
+    if (url.pathname === "/hr/api/v1/departments" && token === "Bearer hr-e2e") {
+      const at = "2024-01-01T09:00:00.000Z";
+      return send(200, {
+        departments: [{ id: "d-sales", name: "Sales", parentId: null, head: null, identityGroup: "Sales", people: 2, createdAt: at, updatedAt: at }],
+      });
     }
     if (url.pathname === "/time/api/v1/payroll" && token === "Bearer time-e2e")
       return send(200, {

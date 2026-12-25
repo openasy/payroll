@@ -193,6 +193,20 @@
     "line-added": "Kalem eklendi: {{text}}"
   },
   "slip": {
+    "leaveType": {
+      "annual": "Yıllık izin",
+      "marriage": "Evlilik izni",
+      "bereavement": "Ölüm izni",
+      "paternity": "Babalık izni",
+      "maternity": "Doğum izni",
+      "sick": "Hastalık izni",
+      "unpaid": "Ücretsiz izin"
+    },
+    "overtimeKind": {
+      "overtime": "Fazla çalışma",
+      "extra": "Fazla sürelerle çalışma",
+      "holiday": "Tatilde çalışma"
+    },
     "title": "Bordro",
     "person": "Kişi",
     "department": "Departman",
@@ -257,7 +271,6 @@
   "mine": {
     "title": "Bordrolarım",
     "description": "Ücretiniz, ay ay, satır satır. Yalnızca siz ve finans görür.",
-    "payDate": "Ödeme günü",
     "none": "Henüz bordro yok",
     "noneDetail": "Bordronuz ayın bordrosu onaylanınca burada görünür."
   },

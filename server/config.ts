@@ -568,6 +568,9 @@ export function configWarnings(c: Config, environment: Record<string, string | u
       );
   }
   if (!c.hr && !c.people.length) w.push("people: there is nobody to pay. Link HR under hr, or list people in the file.");
+  for (const d of Object.keys(c.accounts.departments))
+    if (!c.departments.some((x) => x.id === d))
+      w.push(`accounts.departments.${d}: there is no such department under departments${c.hr ? "; list it there with the name HR gives it" : ""}.`);
   if (!c.company.iban && c.bank.format === "csv") w.push("company.iban is not set: the bank file leaves the account pay goes out from empty.");
   for (const r of c.rules) {
     const top = r.incomeTax.brackets.at(-1)!.rate;

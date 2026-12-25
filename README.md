@@ -13,7 +13,7 @@ tax office itself.
 
 ```
 payroll.yaml ──▶ payroll
-                   ├──▶ HR: GET /api/v1/payroll?month= (people, pay, leave, IBAN, T.C. kimlik no)
+                   ├──▶ HR: GET /api/v1/payroll?month= (people, pay, leave, IBAN, T.C. kimlik no), GET /api/v1/departments
                    ├──▶ Time: GET /api/v1/payroll?month= (approved hours and overtime), POST /api/v1/payroll/{month}/lock
                    └──▶ Expenses: GET /api/v1/payroll?month=, POST /api/v1/batches/{id}/paid
 ```
@@ -119,7 +119,8 @@ All but the summary are made once the run is approved. CSVs are separated by `;`
 
 **HR.** `GET /api/v1/payroll?month=YYYY-MM` with an HR token of the viewer role (and the personal part, for T.C. kimlik
 numbers): everyone who worked a day of the month with their number, dates, department, pay, IBAN, leave by type and
-whether it is paid, and the annual balance, as `hr/openapi.json` (`PayrollEmployee`) gives them. HR logs each person's
+whether it is paid, and the annual balance, as `hr/openapi.json` (`PayrollEmployee`) gives them; and `GET /api/v1/departments` for the
+names of their departments, matched to the file's `departments` by id or name, so `accounts` applies. HR logs each person's
 look. When HR does not answer, a run keeps the payslips it had and shows why.
 
 **Expenses.** `GET /api/v1/payroll?month=YYYY-MM` with an Expenses token: the month's payroll batches. A sent batch whose
@@ -162,7 +163,8 @@ change, applied whole or not at all; a file with a mistake leaves the last good 
 | `bank` | `csv`, `Maaş {month}` | `{ format: csv \| pain.001, description }` |
 | `accounts` | 770, 335, 360, 361 | `{ expense, departments: { <id>: <account> }, net, tax, sgk }` for the journal |
 | `exports` | `;` and `,` | `{ separator, decimal }` for the CSVs |
-| `departments`, `people` | | Used until HR is linked: `<email>: { name, employee_id, national_id, department, start, end, salary, period, iban }` |
+| `departments` | | `<id>: <name>`; HR's department is matched to one by its id or name, so `accounts.departments` applies to it |
+| `people` | | Used until HR is linked: `<email>: { name, employee_id, national_id, department, start, end, salary, period, iban }` |
 | `opening` | | `<email or number>: { year, tax_base }`: income tax base used this year before Payroll |
 | `hr`, `time`, `expenses` | | `{ url, token }`; `token` names a variable |
 
@@ -221,7 +223,7 @@ npm start          # the API on :8080, with PAYROLL_CONFIG=config/payroll.yaml P
 e2e/run.sh payroll:dev   # the image, a month from fakes of HR, Time and Expenses, signed in as four people (Docker)
 ```
 
-What is tested against fakes only: HR's month, Time's month and Expenses' batches follow `hr/openapi.json`,
+The tests run against fakes: HR's month, Time's month and Expenses' batches follow `hr/openapi.json`,
 `time/openapi.json` and `expenses/openapi.json` as copied in `server/siblings.json`. The rules in the tests are the 2026 sample marked checked; they are not a statement of the law.
 
 ## Licence

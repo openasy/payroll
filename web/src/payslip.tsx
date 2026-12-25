@@ -24,6 +24,12 @@ import type { Line, MyPayslip, Payslip } from "./api.ts";
 import { day, Download, Flags, hours, money, monthName, Notice, parseMoney, post, rate, RunBadge, useLoad, type Note } from "./common.tsx";
 import { useT, type T } from "./i18n.ts";
 
+/** The leave types HR's file starts with, and the overtime kinds Payroll's does; others are shown by their id. */
+const LEAVE = ["annual", "marriage", "bereavement", "paternity", "maternity", "sick", "unpaid"] as const;
+const KINDS = ["overtime", "extra", "holiday"] as const;
+const isLeave = (x: string): x is (typeof LEAVE)[number] => (LEAVE as readonly string[]).includes(x);
+const isKind = (x: string): x is (typeof KINDS)[number] => (KINDS as readonly string[]).includes(x);
+
 function LinesTable({
   label,
   lines,
@@ -44,52 +50,60 @@ function LinesTable({
       <thead>
         <tr>
           <th scope="col">{label}</th>
-          <th scope="col" className="pay-num">
+          <th scope="col" className="pay-num pay-wide">
             {t("slip.quantity")}
           </th>
-          <th scope="col" className="pay-num">
+          <th scope="col" className="pay-num pay-wide">
             {t("slip.base")}
           </th>
-          <th scope="col" className="pay-num">
+          <th scope="col" className="pay-num pay-wide">
             {t("slip.rate")}
           </th>
           <th scope="col" className="pay-num">
             {t("slip.amount")}
           </th>
           {withPrevious && (
-            <th scope="col" className="pay-num">
+            <th scope="col" className="pay-num pay-wide">
               {t("slip.lastMonth")}
             </th>
           )}
         </tr>
       </thead>
       <tbody>
-        {lines.map((l, i) => (
-          <tr key={`${l.code}-${i}`}>
-            <td>
-              {l.label}
-              {(l.note || l.agreedNet !== undefined) && (
-                <span className="block text-2xs text-fg-muted">
-                  {l.agreedNet !== undefined ? t("slip.agreedNet", { amount: money(l.agreedNet, locale) }) : l.note}
-                </span>
-              )}
-            </td>
-            <td className="pay-num">
-              {l.quantity === undefined ? "" : l.unit === "hours" ? t("slip.hours", { n: hours(l.quantity, locale) }) : t("slip.daysN", { count: l.quantity })}
-            </td>
-            <td className="pay-num font-mono">{l.base !== undefined && l.code !== "base" ? money(l.base, locale) : ""}</td>
-            <td className="pay-num">{l.rate !== undefined ? rate(l.rate, locale) : ""}</td>
-            <td className="pay-num font-mono">{money(l.amount, locale)}</td>
-            {withPrevious && <td className="pay-num font-mono text-fg-muted">{l.previous === null ? "" : money(l.previous, locale)}</td>}
-          </tr>
-        ))}
+        {lines.map((l, i) => {
+          const quantity =
+            l.quantity === undefined ? "" : l.unit === "hours" ? t("slip.hours", { n: hours(l.quantity, locale) }) : t("slip.daysN", { count: l.quantity });
+          const base = l.base !== undefined && l.code !== "base" ? money(l.base, locale) : "";
+          const percent = l.rate !== undefined ? rate(l.rate, locale) : "";
+          return (
+            <tr key={`${l.code}-${i}`}>
+              <td>
+                {l.label}
+                {(quantity || base || percent) && (
+                  <span className="pay-narrow text-2xs text-fg-muted">{[quantity, base, percent].filter(Boolean).join(" · ")}</span>
+                )}
+                {(l.note || l.agreedNet !== undefined) && (
+                  <span className="block text-2xs text-fg-muted">
+                    {l.agreedNet !== undefined ? t("slip.agreedNet", { amount: money(l.agreedNet, locale) }) : l.note}
+                  </span>
+                )}
+              </td>
+              <td className="pay-num pay-wide">{quantity}</td>
+              <td className="pay-num pay-wide font-mono">{base}</td>
+              <td className="pay-num pay-wide">{percent}</td>
+              <td className="pay-num font-mono">{money(l.amount, locale)}</td>
+              {withPrevious && <td className="pay-num pay-wide font-mono text-fg-muted">{l.previous === null ? "" : money(l.previous, locale)}</td>}
+            </tr>
+          );
+        })}
       </tbody>
       {total && (
         <tfoot>
           <tr>
-            <td colSpan={4}>{total.label}</td>
+            <td>{total.label}</td>
+            <td colSpan={3} className="pay-wide" />
             <td className="pay-num font-mono">{money(total.amount, locale)}</td>
-            {withPrevious && <td className="pay-num font-mono text-fg-muted">{total.previous === null ? "" : money(total.previous, locale)}</td>}
+            {withPrevious && <td className="pay-num pay-wide font-mono text-fg-muted">{total.previous === null ? "" : money(total.previous, locale)}</td>}
           </tr>
         </tfoot>
       )}
@@ -199,7 +213,15 @@ export function PayslipView({ slip, pdf, actions, t, locale }: { slip: Payslip; 
               {i.leave.length > 0 && (
                 <>
                   <dt className="text-fg-muted">{t("slip.leave")}</dt>
-                  <dd className="m-0">{i.leave.map((l) => `${l.type} ${l.days}${l.paid ? "" : ` (${t("slip.unpaid")})`}`).join(", ")}</dd>
+                  <dd className="m-0">
+                    {i.leave
+                      .map((l) => {
+                        const n = t("slip.daysN", { count: l.days });
+                        const name = isLeave(l.type) ? t(`slip.leaveType.${l.type}`) : l.type;
+                        return `${name}: ${n}${l.paid || l.type === "unpaid" ? "" : ` (${t("slip.unpaid")})`}`;
+                      })
+                      .join(", ")}
+                  </dd>
                 </>
               )}
               {i.hours !== null && (
@@ -214,7 +236,11 @@ export function PayslipView({ slip, pdf, actions, t, locale }: { slip: Payslip; 
               {i.overtime.length > 0 && (
                 <>
                   <dt className="text-fg-muted">{t("slip.overtime")}</dt>
-                  <dd className="m-0">{i.overtime.map((o) => `${o.kind} ${hours(o.hours, locale)}`).join(", ")}</dd>
+                  <dd className="m-0">
+                    {i.overtime
+                      .map((o) => `${isKind(o.kind) ? t(`slip.overtimeKind.${o.kind}`) : o.kind}: ${t("slip.hours", { n: hours(o.hours, locale) })}`)
+                      .join(", ")}
+                  </dd>
                 </>
               )}
               {i.expenses.length > 0 && (
@@ -377,16 +403,18 @@ export function MinePage(ctx: Ctx) {
       id: "month",
       header: t("runs.month"),
       cell: (p) => (
-        <a href={`/mine/${p.month}`} className="font-medium">
-          {monthName(p.month, locale)}
-        </a>
+        <>
+          <a href={`/mine/${p.month}`} className="font-medium">
+            {monthName(p.month, locale)}
+          </a>
+          <span className="block text-2xs text-fg-muted">{t("runs.payDay", { day: day(p.payDate, locale) })}</span>
+        </>
       ),
       sortValue: (p) => p.month,
     },
-    { id: "payDate", header: t("mine.payDate"), cell: (p) => day(p.payDate, locale) },
-    { id: "gross", header: t("totals.gross"), cell: (p) => money(p.gross, locale), align: "right", mono: true },
-    { id: "net", header: t("totals.net"), cell: (p) => money(p.net, locale), align: "right", mono: true },
     { id: "paid", header: t("slip.paidToYou"), cell: (p) => money(p.paid, locale), align: "right", mono: true },
+    { id: "net", header: t("totals.net"), cell: (p) => money(p.net, locale), align: "right", mono: true },
+    { id: "gross", header: t("totals.gross"), cell: (p) => money(p.gross, locale), align: "right", mono: true },
     {
       id: "pdf",
       header: t("slip.pdf"),

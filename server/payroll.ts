@@ -255,6 +255,7 @@ interface Payee {
   employeeId: string | null;
   nationalId: string | null;
   department: string | null;
+  departmentName: string | null;
   start: string;
   end: string | null;
   pay: { amount: number; period: "month" | "hour" | "year"; currency: string } | null;
@@ -408,6 +409,7 @@ export function createPayroll(db: DatabaseSync, opts: PayrollOptions) {
     employeeId: p.employeeId,
     nationalId: p.nationalId,
     department: p.department,
+    departmentName: departmentName(p.department),
     start: p.start,
     end: p.end,
     pay: { amount: p.salary, period: p.period, currency: "TRY" },
@@ -415,20 +417,26 @@ export function createPayroll(db: DatabaseSync, opts: PayrollOptions) {
     leave: [],
     annualBalance: null,
   });
-  const fromHr = (e: HrEmployee): Payee => ({
-    person: e.id,
-    name: e.name,
-    email: e.email,
-    employeeId: e.number,
-    nationalId: e.nationalId,
-    department: e.department,
-    start: e.start,
-    end: e.end,
-    pay: e.pay,
-    iban: e.iban,
-    leave: e.leave,
-    annualBalance: e.annualBalance,
-  });
+  const fromHr = (e: HrEmployee): Payee => {
+    // HR's department is matched to the file's by id or name, so its expense account applies.
+    const name = e.departmentName?.toLocaleLowerCase("tr");
+    const known = cfg().departments.find((d) => d.id === e.department || d.name.toLocaleLowerCase("tr") === name);
+    return {
+      person: e.id,
+      name: e.name,
+      email: e.email,
+      employeeId: e.number,
+      nationalId: e.nationalId,
+      department: known?.id ?? e.department,
+      departmentName: known?.name ?? e.departmentName,
+      start: e.start,
+      end: e.end,
+      pay: e.pay,
+      iban: e.iban,
+      leave: e.leave,
+      annualBalance: e.annualBalance,
+    };
+  };
 
   /** The income tax base this year before a month: approved and paid runs, and the file's opening balance. */
   function ytdBefore(p: Payee, m: string): number {
@@ -650,7 +658,7 @@ export function createPayroll(db: DatabaseSync, opts: PayrollOptions) {
           employeeId: p.employeeId,
           nationalId: p.nationalId,
           department: p.department,
-          departmentName: departmentName(p.department),
+          departmentName: p.departmentName ?? departmentName(p.department),
           iban: p.iban,
           start: p.start,
           end: p.end,

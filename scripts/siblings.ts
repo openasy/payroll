@@ -6,7 +6,10 @@ import { readFileSync, writeFileSync } from "node:fs";
 
 /** The operations Payroll calls. */
 export const CALLS = {
-  hr: [["/api/v1/payroll", "get"]],
+  hr: [
+    ["/api/v1/payroll", "get"],
+    ["/api/v1/departments", "get"],
+  ],
   time: [
     ["/api/v1/payroll", "get"],
     ["/api/v1/payroll/{month}/lock", "post"],

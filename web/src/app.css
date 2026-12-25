@@ -72,7 +72,23 @@
   font-weight: 500;
   text-align: start;
 }
+.pay-lines th.pay-num {
+  text-align: end;
+}
 .pay-lines tfoot td {
   font-weight: 600;
   border-bottom: 0;
+}
+
+/* On a phone a payslip's lines keep their name and amount; the days, base and rate go under the name. */
+.pay-narrow {
+  display: none;
+}
+@media (max-width: 639px) {
+  .pay-lines .pay-wide {
+    display: none;
+  }
+  .pay-narrow {
+    display: block;
+  }
 }

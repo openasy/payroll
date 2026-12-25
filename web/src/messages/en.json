@@ -193,6 +193,20 @@
     "line-added": "Line added: {{text}}"
   },
   "slip": {
+    "leaveType": {
+      "annual": "Annual leave",
+      "marriage": "Marriage leave",
+      "bereavement": "Bereavement leave",
+      "paternity": "Paternity leave",
+      "maternity": "Maternity leave",
+      "sick": "Sick leave",
+      "unpaid": "Unpaid leave"
+    },
+    "overtimeKind": {
+      "overtime": "Overtime",
+      "extra": "Extra hours",
+      "holiday": "Holiday work"
+    },
     "title": "Payslip",
     "person": "Person",
     "department": "Department",
@@ -257,7 +271,6 @@
   "mine": {
     "title": "My payslips",
     "description": "Your pay, month by month, line by line. Only you and finance see it.",
-    "payDate": "Pay day",
     "none": "No payslips yet",
     "noneDetail": "Your payslip shows here once the month's run is approved."
   },

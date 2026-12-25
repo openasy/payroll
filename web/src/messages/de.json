@@ -193,6 +193,20 @@
     "line-added": "Posten hinzugefügt: {{text}}"
   },
   "slip": {
+    "leaveType": {
+      "annual": "Jahresurlaub",
+      "marriage": "Heiratsurlaub",
+      "bereavement": "Trauerurlaub",
+      "paternity": "Vaterschaftsurlaub",
+      "maternity": "Mutterschutz",
+      "sick": "Krankheit",
+      "unpaid": "Unbezahlter Urlaub"
+    },
+    "overtimeKind": {
+      "overtime": "Überstunden",
+      "extra": "Mehrarbeit",
+      "holiday": "Feiertagsarbeit"
+    },
     "title": "Gehaltsabrechnung",
     "person": "Person",
     "department": "Abteilung",
@@ -257,7 +271,6 @@
   "mine": {
     "title": "Meine Abrechnungen",
     "description": "Ihr Lohn, Monat für Monat, Zeile für Zeile. Nur Sie und Finanzen sehen ihn.",
-    "payDate": "Zahltag",
     "none": "Noch keine Abrechnungen",
     "noneDetail": "Ihre Abrechnung erscheint hier, sobald die Abrechnung des Monats genehmigt ist."
   },

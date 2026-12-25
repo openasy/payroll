@@ -62,6 +62,18 @@ export function hrEmployee(e: Record<string, unknown> & { id: string; name: stri
   };
 }
 
+/** A department as HR answers it: an id of HR's own, d-sales for Sales. */
+const hrDepartment = (name: string) => ({
+  id: `d-${name.toLowerCase()}`,
+  name,
+  parentId: null,
+  head: null,
+  identityGroup: name,
+  people: 1,
+  createdAt: "2026-01-01T09:00:00.000Z",
+  updatedAt: "2026-01-01T09:00:00.000Z",
+});
+
 /** HR's pay record for an amount in TRY a month. */
 export const hrPay = (amount: number, period: "month" | "hour" | "year" = "month") => ({
   id: `pay-${amount}`,
@@ -116,6 +128,11 @@ export async function startFakes() {
       const [y, m] = month.split("-").map(Number) as [number, number];
       const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
       return answer(res, "hr", "GET /api/v1/payroll", 200, { month, from: `${month}-01`, to: `${month}-${last}`, employees: state.hr.employees });
+    }
+    if (url.pathname === "/hr/api/v1/departments" && req.method === "GET") {
+      if (auth !== `Bearer ${HR_TOKEN}`) return answer(res, "hr", "GET /api/v1/departments", 401, problem(401, "bad token"));
+      if (state.hr.status !== 200) return reply(res, state.hr.status, problem(state.hr.status, "down"));
+      return answer(res, "hr", "GET /api/v1/departments", 200, { departments: ["Sales", "Engineering", "Finance"].map(hrDepartment) });
     }
     if (url.pathname === "/time/api/v1/payroll" && req.method === "GET") {
       state.time.hits.push(url.search);
