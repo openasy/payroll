@@ -188,6 +188,8 @@ admins who sign in with a password then add an authenticator app before anything
 | `PAYROLL_CONFIG` | `/config/payroll.yaml` | The settings file |
 | the variables the file names | | HR's, Time's and Expenses' tokens |
 | `OPENASY_PRODUCTS` | | The install's other OpenAsy products, for the product switcher |
+| `OPENASY_BACKUP_DIR` | `backups/` next to the database | Where the encrypted copies of the database go, one a day and one before each upgrade. Better on another disk; [how to restore one](https://github.com/openasy/auth#backups) |
+| `OPENASY_BACKUP_KEEP` | `7,4,12` | How many daily, weekly and monthly copies to keep, or `off` |
 | `PAYROLL_SECRETS_KEY_FILE` | `/run/secrets/openasy-kek` | 32-byte key-encryption key: pay and sign-in secrets; required |
 | `PAYROLL_DB` | `/data/payroll.db` | SQLite file (WAL) on the `/data` volume |
 | `PAYROLL_METRICS_PORT` | | Serve `/metrics` on this port only (ADR 0026) |
